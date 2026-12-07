@@ -7,7 +7,7 @@ repository = "https://github.com/regexident/write-only"
 keywords = ["write-only", "reference", "slice"]
 categories = ["no-std", "rust-patterns"]
 edition = "2021"
-version = "0.1.0"
+version = "0.1.1"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
