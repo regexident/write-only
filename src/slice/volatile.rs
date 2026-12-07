@@ -124,23 +124,14 @@ impl<'a, T: 'a> WriteFromSliceAt<T> for VolatileWriteOnlySlice<'a, T> {
         // SAFETY: `self` is valid for `self.len()` elements by definition,
         // and `src` was checked to have a length less than `self.len - offset`.
         // The slices cannot overlap because mutable references are exclusive.
+        // Only the stores to the destination need to be volatile. A volatile
+        // memcpy would also make the loads from `src` volatile, which is not
+        // wanted for an ordinary shared slice.
         unsafe {
-            // FIXME(regexident): Replace with efficient `core::ptr::volatile_copy_nonoverlapping`,
-            // if ever stabilized: https://github.com/rust-lang/rust/issues/58041
+            let dst_ptr = self.data.add(offset);
 
-            #[cfg(feature = "core-intrinsics")]
-            core::intrinsics::volatile_copy_nonoverlapping_memory(
-                self.data,
-                src.as_ptr(),
-                src.len(),
-            );
-
-            #[cfg(not(feature = "core-intrinsics"))]
-            {
-                let dst_ptr = self.data.add(offset);
-                for (index, item) in src.iter().enumerate() {
-                    ptr::write_volatile(dst_ptr.add(index), *item);
-                }
+            for (index, item) in src.iter().enumerate() {
+                ptr::write_volatile(dst_ptr.add(index), *item);
             }
         }
     }
